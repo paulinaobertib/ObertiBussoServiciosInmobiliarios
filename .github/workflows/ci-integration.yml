@@ -21,9 +21,10 @@ jobs:
       CYPRESS_KEYCLOAK_URL: http://auth.localtest.me:8080/realms/obertibussoserviciosinmobiliarios-integration
       CYPRESS_API_URL: http://api.localtest.me:8090/api
       VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
-      INTEGRATION_DB_URL: ${{ secrets.DB_SQL_URL_QA }}
-      INTEGRATION_DB_USERNAME: ${{ secrets.DB_SQL_USERNAME }}
-      INTEGRATION_DB_PASSWORD: ${{ secrets.DB_SQL_PASSWORD }}
+      # Base QA en el MySQL del servidor de AWS, por un túnel SSH (ver paso "Open tunnel to QA database")
+      INTEGRATION_DB_URL: jdbc:mysql://host.docker.internal:13306/obertibussoserviciosinmobiliarios_qa?sslMode=REQUIRED&serverTimezone=UTC
+      INTEGRATION_DB_USERNAME: obib_nonprod
+      INTEGRATION_DB_PASSWORD: ${{ secrets.DB_NONPROD_PASSWORD }}
       ML_API_URL: ${{ secrets.ML_API_URL_QA }}
       AZURE_BLOB_CONNECTION_STRING: ${{ secrets.AZURE_BLOB_CONNECTION_STRING }}
       EMAIL_USERNAME: ${{ secrets.EMAIL_USERNAME }}
@@ -76,6 +77,22 @@ jobs:
 
       - name: Build integration images
         run: docker compose -f $COMPOSE_FILE build
+
+      - name: Open tunnel to QA database
+        env:
+          DB_TUNNEL_KEY: ${{ secrets.DB_TUNNEL_KEY }}
+          DB_TUNNEL_KNOWN_HOSTS: ${{ secrets.DB_TUNNEL_KNOWN_HOSTS }}
+        run: |
+          # La clave solo permite reenviar al MySQL del servidor (no abre una terminal).
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DB_TUNNEL_KEY" > ~/.ssh/db_tunnel && chmod 600 ~/.ssh/db_tunnel
+          printf '%s\n' "$DB_TUNNEL_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+          # Escucha en la IP del host vista desde los contenedores (host.docker.internal = host-gateway)
+          GW=$(docker network inspect bridge -f '{{(index .IPAM.Config 0).Gateway}}')
+          ssh -i ~/.ssh/db_tunnel -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=6 \
+            -f -N -L "$GW:13306:127.0.0.1:3306" dbtunnel@18.189.236.230
+          timeout 10 bash -c "until (echo > /dev/tcp/$GW/13306) 2>/dev/null; do sleep 1; done"
+          echo "Túnel a la base QA abierto en $GW:13306"
 
       - name: Launch integration stack
         run: docker compose -f $COMPOSE_FILE up -d
