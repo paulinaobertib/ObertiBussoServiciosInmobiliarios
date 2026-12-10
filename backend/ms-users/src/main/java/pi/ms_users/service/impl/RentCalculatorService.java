@@ -71,7 +71,7 @@ public class RentCalculatorService implements IRentCalculatorService {
                 if (lag < 0 || lag > 3) throw new BadRequestException("El rezago del IPC tiene que ser de 0 a 3 meses.");
                 out.setIpcLag(lag);
                 calculateIpc(out, data.ipc(), lag);
-                out.setSource("INDEC – Índice de Precios al Consumidor, nivel general nacional (base dic. 2016)");
+                out.setSource(data.ipcSource());
             }
             case "ICL" -> {
                 calculateIcl(out, data.icl());
