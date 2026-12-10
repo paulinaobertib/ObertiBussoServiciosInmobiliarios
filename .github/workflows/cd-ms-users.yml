@@ -102,9 +102,9 @@ jobs:
               "EUREKA_HOSTNAME=${{ env.EUREKA_HOSTNAME_DEV }}" \
               "APP_HOSTNAME=$WEBSITE_HOSTNAME" \
               "KEYCLOAK_HOSTNAME=${{ env.KEYCLOAK_HOSTNAME_DEV }}" \
-              "SPRING_DATASOURCE_URL=${{ secrets.DB_SQL_URL_DEV }}" \
-              "SPRING_DATASOURCE_USERNAME=${{ secrets.DB_SQL_USERNAME }}" \
-              "SPRING_DATASOURCE_PASSWORD=${{ secrets.DB_SQL_PASSWORD }}" \
+              "SPRING_DATASOURCE_URL=jdbc:mysql://18.189.236.230:3306/obertibussoserviciosinmobiliarios_dev?sslMode=REQUIRED&serverTimezone=UTC" \
+              "SPRING_DATASOURCE_USERNAME=obib_nonprod" \
+              "SPRING_DATASOURCE_PASSWORD=${{ secrets.DB_NONPROD_PASSWORD }}" \
               "EMAIL_USERNAME=${{ secrets.EMAIL_USERNAME }}" \
               "EMAIL_PASSWORD=${{ secrets.EMAIL_PASSWORD }}" \
               "KEYCLOAK_SB_CLIENT_ID=${{ secrets.KEYCLOAK_SB_CLIENT_ID }}" \

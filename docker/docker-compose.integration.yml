@@ -107,6 +107,8 @@ services:
       dockerfile: Dockerfile
     image: obib/ms-properties:integration
     container_name: obib-integration-ms-properties
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     hostname: properties.localtest.me
     environment:
       SPRING_PROFILES_ACTIVE: integration
@@ -151,6 +153,8 @@ services:
       dockerfile: Dockerfile
     image: obib/ms-users:integration
     container_name: obib-integration-ms-users
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     hostname: users.localtest.me
     environment:
       SPRING_PROFILES_ACTIVE: integration
