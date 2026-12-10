@@ -64,6 +64,7 @@ public class RentCalculatorService implements IRentCalculatorService {
         out.setInitialAmount(amount.setScale(2, RoundingMode.HALF_UP));
         out.setStartDate(startDate);
         out.setMonths(months);
+        out.setCalculatedOn(today());
 
         switch (idx) {
             case "IPC" -> {

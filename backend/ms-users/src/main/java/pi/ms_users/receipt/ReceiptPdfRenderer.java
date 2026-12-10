@@ -28,9 +28,14 @@ public class ReceiptPdfRenderer {
     private final Map<String, String> dataUris = new ConcurrentHashMap<>();
 
     public byte[] render(ReceiptView view) {
+        return render("receipts/receipt", Map.of("r", view));
+    }
+
+    // cualquier template de templates/ con las fuentes de la marca (se usa tambien para la calculadora)
+    public byte[] render(String template, Map<String, Object> variables) {
         Context context = new Context(Locale.forLanguageTag("es-AR"));
-        context.setVariable("r", view);
-        String html = templateEngine.process("receipts/receipt", context);
+        context.setVariables(variables);
+        String html = templateEngine.process(template, context);
 
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             PdfRendererBuilder builder = new PdfRendererBuilder();
@@ -46,7 +51,7 @@ public class ReceiptPdfRenderer {
             builder.run();
             return out.toByteArray();
         } catch (IOException e) {
-            throw new UncheckedIOException("No se pudo generar el PDF del recibo", e);
+            throw new UncheckedIOException("No se pudo generar el PDF", e);
         }
     }
 

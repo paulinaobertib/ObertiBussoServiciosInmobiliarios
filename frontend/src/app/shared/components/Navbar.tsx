@@ -29,6 +29,8 @@ export const NavBar = () => {
   const navigate = useNavigate();
   const { clearComparison, resetSelected, pickItem } = usePropertiesContext();
   const { login, logout, isLogged, isAdmin, isTenant, canViewContracts, canViewReceipts, info } = useAuthContext();
+  // lo que ve el inquilino en su portal: contratos, recibos o las dos cosas
+  const tenantLabel = canViewContracts && canViewReceipts ? "Mi alquiler" : canViewReceipts ? "Mis recibos" : "Mis contratos";
   const alertApi = useGlobalAlert();
 
   const [mobileActionsOpen, setMobileActionsOpen] = React.useState(false);
@@ -92,7 +94,6 @@ export const NavBar = () => {
         { label: "Inicio", icon: <HomeOutlinedIcon />, onClick: withClose(() => navigate(ROUTES.HOME_APP)) },
         { label: "Contacto / Turnero de Citas", icon: contactIcon, onClick: withClose(() => navigate(ROUTES.CONTACT)) },
         { label: "Noticias", icon: newsIcon, onClick: withClose(() => navigate(ROUTES.NEWS)) },
-        { label: "Calculadora de alquileres", icon: <CalculateOutlinedIcon />, onClick: withClose(() => navigate(ROUTES.RENT_CALCULATOR)) },
       ];
     }
 
@@ -120,7 +121,6 @@ export const NavBar = () => {
       { label: "Mis Favoritos", icon: <FavoriteIcon />, onClick: withClose(() => navigate(ROUTES.FAVORITES)) },
       { label: "Contacto / Turnero de Citas", icon: contactIcon, onClick: withClose(() => navigate(ROUTES.CONTACT)) },
       { label: "Noticias", icon: newsIcon, onClick: withClose(() => navigate(ROUTES.NEWS)) },
-      { label: "Calculadora de alquileres", icon: <CalculateOutlinedIcon />, onClick: withClose(() => navigate(ROUTES.RENT_CALCULATOR)) },
       { label: "Mis Notificaciones", icon: <NotificationsIcon />, onClick: withClose(handleOpenNotifications) },
     ];
 
@@ -255,16 +255,6 @@ export const NavBar = () => {
               Noticias
             </Button>
 
-            <Button
-              data-testid="navbar-rent-calculator"
-              onClick={() => navigate(ROUTES.RENT_CALCULATOR)}
-              sx={{
-                color: palette.common.white,
-                "&:hover": { backgroundColor: "rgba(255,255,255,0.1)" },
-              }}
-            >
-              Calculadora
-            </Button>
 
             {isTenant && (canViewContracts || canViewReceipts) && (
               <Button
@@ -276,7 +266,7 @@ export const NavBar = () => {
                   "&:hover": { backgroundColor: "rgba(255,255,255,0.1)" },
                 }}
               >
-                Soy Inquilino
+                {tenantLabel}
               </Button>
             )}
 
@@ -289,6 +279,32 @@ export const NavBar = () => {
                 }}
               >
                 Contratos
+              </Button>
+            )}
+
+            {isAdmin && (
+              <Button
+                data-testid="navbar-receipts"
+                onClick={() => navigate(ROUTES.RECEIPTS)}
+                sx={{
+                  color: palette.common.white,
+                  "&:hover": { backgroundColor: "rgba(255,255,255,0.1)" },
+                }}
+              >
+                Recibos
+              </Button>
+            )}
+
+            {isAdmin && (
+              <Button
+                data-testid="navbar-rent-calculator"
+                onClick={() => navigate(ROUTES.RENT_CALCULATOR)}
+                sx={{
+                  color: palette.common.white,
+                  "&:hover": { backgroundColor: "rgba(255,255,255,0.1)" },
+                }}
+              >
+                Calculadora
               </Button>
             )}
           </Box>

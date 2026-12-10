@@ -109,7 +109,7 @@ describe("Inquilino - Visualización de contratos", () => {
     cy.wait(5000);
     
     // Verificar que el botón esté visible antes de hacer click
-    cy.contains("button, a, span", /Soy Inquilino/i, { timeout: VIEW_TIMEOUT })
+    cy.get('[data-testid="tenant-contracts-button-desktop"]', { timeout: VIEW_TIMEOUT })
       .should("be.visible")
       .should("not.be.disabled")
       .then(($btn) => {
@@ -118,7 +118,7 @@ describe("Inquilino - Visualización de contratos", () => {
 
     // Esperar navegación y carga de contratos
     cy.wait("@getUserContracts", { timeout: 15000 }).its("response.statusCode").should("be.within", 200, 299);
-    // "Soy Inquilino" abre el portal del inquilino (contratos y/o recibos según lo habilitado)
+    // el boton del inquilino ("Mi alquiler") abre su portal (contratos y/o recibos según lo habilitado)
     cy.location("pathname", { timeout: VIEW_TIMEOUT }).should("include", "/tenant");
     
     // Esperar a que la lista de contratos se renderice

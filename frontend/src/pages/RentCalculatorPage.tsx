@@ -4,7 +4,6 @@ import dayjs from "dayjs";
 import {
   Alert,
   Box,
-  Button,
   Card,
   CardContent,
   Chip,
@@ -33,11 +32,11 @@ import { LoadingButton } from "@mui/lab";
 import ReplyIcon from "@mui/icons-material/Reply";
 import CalculateOutlinedIcon from "@mui/icons-material/CalculateOutlined";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import LinkIcon from "@mui/icons-material/Link";
+import PictureAsPdfOutlinedIcon from "@mui/icons-material/PictureAsPdfOutlined";
 import ScheduleIcon from "@mui/icons-material/Schedule";
 import BasePage from "./BasePage";
-import { ROUTES } from "../lib";
-import { calculateRent } from "../app/shared/services/rentCalculator.service";
+import { calculateRent, downloadRentPdf } from "../app/shared/services/rentCalculator.service";
+import { downloadBlob } from "../app/shared/utils/download";
 import type { RentCalculation, RentIndex, RentPeriod } from "../app/shared/types/rentCalculator";
 import { formatAmount } from "../app/shared/utils/numberFormat";
 import { extractApiError } from "../app/shared/utils/error";
@@ -68,7 +67,7 @@ export default function RentCalculatorPage() {
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const [params, setParams] = useSearchParams();
 
-  // los datos van en la URL para poder compartir el cálculo
+  // los datos pueden venir en la URL (acceso directo desde el detalle de un contrato)
   const [amountText, setAmountText] = useState(params.get("monto") ? formatAmount(Number(params.get("monto"))) : "");
   const [startDate, setStartDate] = useState(params.get("inicio") ?? defaultStart());
   const [months, setMonths] = useState(Number(params.get("meses")) || 3);
@@ -79,7 +78,7 @@ export default function RentCalculatorPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [downloading, setDownloading] = useState(false);
 
   const amount = useMemo(() => Number(amountText.replace(/\./g, "").replace(",", ".")) || 0, [amountText]);
 
@@ -111,19 +110,24 @@ export default function RentCalculatorPage() {
     }
   }, [problem, amount, startDate, months, index, ipcLag, setParams]);
 
-  // si se abrió un link compartido, se calcula solo
+  // si se abrió desde un contrato, se calcula solo
   useEffect(() => {
     if (params.get("monto") && params.get("inicio")) calculate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const copyLink = async () => {
+  const downloadPdf = async () => {
+    if (!result) return;
+    setDownloading(true);
     try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // sin portapapeles no pasa nada
+      const input = { amount: result.initialAmount, startDate: result.startDate, months: result.months, index: result.index, ipcLag: result.ipcLag ?? undefined };
+      downloadBlob(await downloadRentPdf(input), `Actualizacion-alquiler-${result.index}-${result.startDate}.pdf`);
+    } catch (e) {
+      // con responseType blob el mensaje del servidor llega como Blob
+      const data = (e as any)?.response?.data;
+      setError(data instanceof Blob ? await data.text() : extractApiError(e));
+    } finally {
+      setDownloading(false);
     }
   };
 
@@ -148,7 +152,7 @@ export default function RentCalculatorPage() {
               Calculadora de alquileres
             </Typography>
             <Typography color="text.secondary" sx={{ mt: 1 }}>
-              Calculá cuánto se actualiza tu alquiler por IPC o ICL, con los datos oficiales del INDEC y del BCRA.
+              Cuánto se actualiza un alquiler por IPC o ICL, con los datos oficiales del INDEC y del BCRA.
             </Typography>
           </Box>
 
@@ -418,16 +422,19 @@ export default function RentCalculatorPage() {
                     <Typography variant="caption" color="text.secondary">
                       Fuente: {result.source}. Datos publicados hasta {result.dataUpdatedTo}.
                     </Typography>
-                    <Button size="small" startIcon={<LinkIcon />} onClick={copyLink}>
-                      {copied ? "¡Link copiado!" : "Copiar link del cálculo"}
-                    </Button>
+                    <LoadingButton
+                      size="small"
+                      variant="contained"
+                      startIcon={<PictureAsPdfOutlinedIcon />}
+                      loading={downloading}
+                      onClick={downloadPdf}
+                    >
+                      Descargar PDF con la explicación
+                    </LoadingButton>
                   </Box>
 
                   <Alert severity="info" variant="outlined">
-                    Cálculo orientativo. El índice y la forma de actualizar los define el contrato. ¿Tenés dudas con tu alquiler?{" "}
-                    <Button size="small" onClick={() => navigate(ROUTES.CONTACT)} sx={{ p: 0, minWidth: 0, verticalAlign: "baseline" }}>
-                      Consultanos
-                    </Button>
+                    Cálculo orientativo: el índice y la forma de actualizar los define el contrato.
                   </Alert>
                 </Stack>
               )}

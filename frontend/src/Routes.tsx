@@ -236,7 +236,14 @@ export default function Routes() {
       <Route path={ROUTES.PROPERTY_DETAILS} element={<PropertyDetailsPage />} />
       <Route path={ROUTES.CONTACT} element={<ContactPage />} />
       <Route path={ROUTES.NEWS} element={<NewsPage />} />
-      <Route path={ROUTES.RENT_CALCULATOR} element={<RentCalculatorPage />} />
+      <Route
+        path={ROUTES.RENT_CALCULATOR}
+        element={
+          <RequireAdmin>
+            <RentCalculatorPage />
+          </RequireAdmin>
+        }
+      />
       <Route path={ROUTES.NEWS_DETAILS} element={<NewsDetailsPage />} />
       <Route path={ROUTES.POLICIES} element={<PoliciesPage />} />
       <Route path={ROUTES.SURVEY} element={<SurveyPage />} />

@@ -21,4 +21,6 @@ public class RentCalculationDTO {
     // ultimo dato publicado del indice ("oct 2026" o la fecha del ICL)
     private String dataUpdatedTo;
     private String source;
+    // fecha de "hoy" con la que se hizo el calculo
+    private LocalDate calculatedOn;
 }

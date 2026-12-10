@@ -169,16 +169,16 @@ describe("NavBar", () => {
   });
 
   // ===== Desktop: inquilino / admin extras =====
-  it('muestra botón "SOY INQUILINO" en desktop si esTenant', () => {
+  it('muestra botón "Mi alquiler" en desktop si esTenant', () => {
     setAuthMock({ isTenant: true });
     renderNavBar();
-    expect(screen.getByText(/SOY INQUILINO/i)).toBeInTheDocument();
+    expect(screen.getByText(/Mi alquiler/i)).toBeInTheDocument();
   });
 
-  it('click en "SOY INQUILINO" navega al portal del inquilino', () => {
+  it('click en "Mi alquiler" navega al portal del inquilino', () => {
     setAuthMock({ isTenant: true });
     renderNavBar();
-    fireEvent.click(screen.getByText(/SOY INQUILINO/i));
+    fireEvent.click(screen.getByText(/Mi alquiler/i));
     expect(mockNavigate).toHaveBeenCalledWith(ROUTES.TENANT);
   });
 
@@ -319,5 +319,27 @@ describe("NavBar", () => {
     expect(screen.queryByLabelText(/logout/i)).toBeNull();
     fireEvent.click(homeButton);
     expect(mockNavigate).toHaveBeenCalledWith(ROUTES.HOME_APP);
+  });
+
+  it('inquilino que solo ve recibos: el botón dice "Mis recibos"', () => {
+    setAuthMock({ isTenant: true, canViewContracts: false, canViewReceipts: true });
+    renderNavBar();
+    expect(screen.getByText(/Mis recibos/i)).toBeInTheDocument();
+  });
+
+  it("la calculadora y los recibos aparecen solo para el admin", () => {
+    setAuthMock({ isLogged: true, isTenant: true });
+    renderNavBar();
+    expect(screen.queryByTestId("navbar-rent-calculator")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("navbar-receipts")).not.toBeInTheDocument();
+  });
+
+  it("admin: botones de Recibos y Calculadora en desktop", () => {
+    setAuthMock({ isLogged: true, isAdmin: true });
+    renderNavBar();
+    fireEvent.click(screen.getByTestId("navbar-receipts"));
+    expect(mockNavigate).toHaveBeenCalledWith(ROUTES.RECEIPTS);
+    fireEvent.click(screen.getByTestId("navbar-rent-calculator"));
+    expect(mockNavigate).toHaveBeenCalledWith(ROUTES.RENT_CALCULATOR);
   });
 });

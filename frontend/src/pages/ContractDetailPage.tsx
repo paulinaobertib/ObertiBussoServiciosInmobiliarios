@@ -123,7 +123,7 @@ export default function ContractDetailPage() {
     return code.includes("ICL") ? "ICL" : code.includes("IPC") ? "IPC" : null;
   })();
   const rentCalculatorLink =
-    contract && rentCalculatorIndex
+    isAdmin && contract && rentCalculatorIndex
       ? `${ROUTES.RENT_CALCULATOR}?${new URLSearchParams({
           monto: String(contract.initialAmount),
           inicio: String(contract.startDate).slice(0, 10),

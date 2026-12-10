@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Actualización de alquiler</title>
+    <style>
+        @page { size: A4; margin: 14mm 14mm 18mm 14mm;
+                @bottom-left { content: element(footer); } }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: 'Lato', sans-serif; color: #2b2b2b; font-size: 9.5pt; }
+        .bar { height: 3mm; background: #f0901e; margin-bottom: 6mm; }
+        .head { width: 100%; border-collapse: collapse; }
+        .logo { height: 15mm; }
+        .title { text-align: right; vertical-align: middle; }
+        .title .t { font-weight: 900; font-size: 15pt; letter-spacing: 1.5pt; }
+        .title .d { color: #5a5a5a; font-size: 9pt; margin-top: 1mm; }
+        h2 { font-size: 10pt; letter-spacing: 1.3pt; text-transform: uppercase; color: #c95512; margin: 6mm 0 2mm 0; }
+        .data { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff7ef; border: 0.3mm solid #fbd9b5; border-radius: 2mm; }
+        .data td { padding: 2.4mm 3.5mm; vertical-align: top; width: 33%; }
+        .label { font-size: 7pt; font-weight: 700; color: #c95512; letter-spacing: 1pt; text-transform: uppercase; }
+        .value { font-size: 10.5pt; font-weight: 700; margin-top: 0.6mm; }
+        .summary { width: 100%; border-collapse: collapse; margin-top: 3mm; }
+        .summary td { padding: 3mm 3.5mm; width: 50%; vertical-align: top; }
+        .summary .now { background: #f0901e; color: #fff; border-radius: 2mm 0 0 2mm; }
+        .summary .nx { background: #f4f4f4; border-radius: 0 2mm 2mm 0; }
+        .big { font-size: 16pt; font-weight: 900; margin-top: 0.8mm; }
+        .method { line-height: 1.5; text-align: justify; }
+        .example { margin-top: 2mm; padding: 2.5mm 3.5mm; border-left: 1mm solid #fab360; background: #fafafa; }
+        table.rows { width: 100%; border-collapse: collapse; margin-top: 2mm; -fs-table-paginate: paginate; }
+        table.rows th { font-size: 7pt; text-transform: uppercase; letter-spacing: 0.8pt; color: #8a8a8a; text-align: left;
+                        border-bottom: 0.4mm solid #2b2b2b; padding: 1.5mm 1.2mm; }
+        table.rows td { padding: 1.8mm 1.2mm; border-bottom: 0.25mm solid #ececec; vertical-align: top; }
+        table.rows .r { text-align: right; white-space: nowrap; }
+        table.rows tr { page-break-inside: avoid; }
+        .sub { color: #8a8a8a; font-size: 7.5pt; }
+        .months td { border-bottom: 0.25mm solid #ececec; padding-top: 0; color: #5a5a5a; font-size: 8pt; }
+        .pending td { color: #8a8a8a; font-style: italic; }
+        .note { margin-top: 5mm; font-size: 8pt; color: #5a5a5a; line-height: 1.45; }
+        #footer { position: running(footer); width: 182mm; font-size: 7.5pt; color: #8a8a8a; border-top: 0.3mm solid #e6e6e6; padding-top: 2mm; }
+        #footer table { width: 100%; border-collapse: collapse; }
+    </style>
+</head>
+<body>
+<div id="footer">
+    <table><tr>
+        <td th:text="${footerLeft}">Oberti Busso</td>
+        <td style="text-align: right;" th:text="${footerRight}">web</td>
+    </tr></table>
+</div>
+
+<div class="bar"></div>
+<table class="head">
+    <tr>
+        <td><img class="logo" th:src="${logo}" alt="Oberti Busso" /></td>
+        <td class="title">
+            <div class="t">ACTUALIZACIÓN DE ALQUILER</div>
+            <div class="d" th:text="${'Calculado el ' + generated}">Calculado el</div>
+        </td>
+    </tr>
+</table>
+
+<h2>Datos del contrato</h2>
+<table class="data">
+    <tr>
+        <td><div class="label">Alquiler inicial</div><div class="value" th:text="${initial}">$ 500.000</div></td>
+        <td><div class="label">Inicio del contrato</div><div class="value" th:text="${start}">01/03/2025</div></td>
+        <td><div class="label">Actualización</div><div class="value" th:text="${frequency}">Trimestral</div></td>
+    </tr>
+    <tr>
+        <td colspan="3" style="padding-top: 0;"><div class="label">Índice</div><div class="value" th:text="${indexName}">IPC</div></td>
+    </tr>
+</table>
+
+<table class="summary">
+    <tr>
+        <td class="now">
+            <div class="label" style="color: #fff;">Alquiler actual</div>
+            <div class="big" th:text="${current}">$ 767.815</div>
+            <div th:text="${accumulated + ' desde el inicio'}">+53,56% desde el inicio</div>
+        </td>
+        <td class="nx">
+            <div class="label">Próximo aumento</div>
+            <div class="value" th:text="${next}">01/12/2026</div>
+        </td>
+    </tr>
+</table>
+
+<h2>Cómo se calcula</h2>
+<div class="method" th:text="${method}">...</div>
+<div class="example" th:if="${example != null}" th:utext="${example}">Ejemplo</div>
+
+<h2>Detalle de cada aumento</h2>
+<table class="rows">
+    <thead>
+    <tr>
+        <th>N°</th>
+        <th>Fecha</th>
+        <th>Índice inicial</th>
+        <th>Índice final</th>
+        <th class="r">Coeficiente</th>
+        <th class="r">Variación</th>
+        <th class="r">Alquiler anterior</th>
+        <th class="r">Nuevo alquiler</th>
+    </tr>
+    </thead>
+    <tbody>
+    <th:block th:each="x : ${rows}">
+        <tr th:class="${x.pending} ? 'pending'">
+            <td th:text="${x.number}">1</td>
+            <td th:text="${x.date}">01/06/2025</td>
+            <td><span th:text="${x.fromLabel}">ene 2025</span><br /><span class="sub" th:text="${x.fromValue}">100</span></td>
+            <td><span th:text="${x.toLabel}">abr 2025</span><br /><span class="sub" th:text="${x.toValue}">109</span></td>
+            <th:block th:if="${!x.pending}">
+                <td class="r" th:text="${x.factor}">1,09</td>
+                <td class="r" th:text="${x.variation}">+9%</td>
+                <td class="r" th:text="${x.previous}">$ 500.000</td>
+                <td class="r" style="font-weight: 700;" th:text="${x.amount}">$ 545.000</td>
+            </th:block>
+            <td th:if="${x.pending}" colspan="4" th:text="${'Pendiente: ' + x.pendingReason}">Pendiente</td>
+        </tr>
+        <tr class="months" th:if="${ipc and x.months != null}">
+            <td></td>
+            <td colspan="7" th:text="${'Inflación mensual: ' + x.months}">feb 2025 +2,4%</td>
+        </tr>
+    </th:block>
+    </tbody>
+</table>
+
+<div class="note">
+    Fuente: <span th:text="${source}">INDEC</span>. Datos publicados hasta <span th:text="${dataUpdatedTo}">oct 2026</span>.
+    Los montos se redondean al centavo en cada aumento. Cálculo orientativo: el índice, la frecuencia y la forma de
+    actualizar los define el contrato de locación.
+</div>
+</body>
+</html>

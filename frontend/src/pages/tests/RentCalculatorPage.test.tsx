@@ -11,8 +11,14 @@ vi.mock("../BasePage", () => ({
 }));
 
 const mockCalculate = vi.fn();
+const mockPdf = vi.fn();
 vi.mock("../../app/shared/services/rentCalculator.service", () => ({
   calculateRent: (...args: any[]) => mockCalculate(...args),
+  downloadRentPdf: (...args: any[]) => mockPdf(...args),
+}));
+const mockDownload = vi.fn();
+vi.mock("../../app/shared/utils/download", () => ({
+  downloadBlob: (...args: any[]) => mockDownload(...args),
 }));
 
 const result: RentCalculation = {
@@ -67,6 +73,8 @@ const renderPage = (url = "/calculadora-alquiler") =>
 describe("RentCalculatorPage", () => {
   beforeEach(() => {
     mockCalculate.mockReset();
+    mockPdf.mockReset();
+    mockDownload.mockReset();
   });
 
   it("no deja calcular sin monto", () => {
@@ -90,6 +98,20 @@ describe("RentCalculatorPage", () => {
     expect(await screen.findByText("$ 767.815")).toBeInTheDocument();
     expect(screen.getAllByText(/El INDEC publica el IPC de noviembre/).length).toBeGreaterThan(0);
     expect(screen.getByText("$ 545.872")).toBeInTheDocument();
+    expect(screen.queryByText(/Copiar link/i)).not.toBeInTheDocument();
+  });
+
+  it("descarga el PDF con la explicación", async () => {
+    mockCalculate.mockResolvedValue(result);
+    mockPdf.mockResolvedValue(new Blob(["%PDF"]));
+    renderPage("/calculadora-alquiler?monto=500000&inicio=2025-03-01&meses=3&indice=IPC");
+
+    fireEvent.click(await screen.findByRole("button", { name: /Descargar PDF/i }));
+
+    await waitFor(() =>
+      expect(mockPdf).toHaveBeenCalledWith({ amount: 500000, startDate: "2025-03-01", months: 3, index: "IPC", ipcLag: 2 })
+    );
+    expect(mockDownload).toHaveBeenCalledWith(expect.any(Blob), "Actualizacion-alquiler-IPC-2025-03-01.pdf");
   });
 
   it("calcula solo al abrir un link compartido", async () => {
